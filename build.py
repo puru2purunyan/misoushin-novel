@@ -33,10 +33,10 @@ page = f"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>午前零時の未送信｜恋愛ミステリー長編</title>
-<meta name="description" content="亡き人の未送信メッセージを届ける栞のもとに、三年前に失踪した恋人のスマートフォンが届いた。下書きには『次に君を好きになる男を疑ってほしい』とあった。スマホ縦書き・左スクロールで読む恋愛ミステリー長編。">
+<title>午前零時の未送信</title>
+<meta name="description" content="亡き人の未送信メッセージを届ける栞のもとに、三年前に失踪した恋人のスマートフォンが届いた。下書きには『次に君を好きになる男を疑ってほしい』とあった。スマホ縦書き・左スクロールで読む小説。">
 <meta property="og:title" content="午前零時の未送信">
-<meta property="og:description" content="次に君を好きになる男を疑ってほしい。そいつが、僕を殺したからだ――。恋愛ミステリー長編。">
+<meta property="og:description" content="次に君を好きになる男を疑ってほしい。そいつが、僕を殺したからだ――。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://puru2purunyan.github.io/misoushin-novel/">
 <style>
@@ -136,7 +136,6 @@ page = f"""<!DOCTYPE html>
 
 <main id="reader" aria-label="小説本文">
   <div class="cover-title">午前零時の未送信</div>
-  <p class="cover-sub">恋愛ミステリー長編</p>
   <p class="cover-copy">亡き人の未送信メッセージを届ける仕事をしている栞のもとに、三年前に失踪した恋人のスマートフォンが届いた。</p>
   <p class="cover-copy">下書きには、こう書かれていた。</p>
   <p class="cover-copy">「次に君を好きになる男を疑ってほしい。そいつが、僕を殺したからだ」</p>
@@ -144,7 +143,6 @@ page = f"""<!DOCTYPE html>
   <p class="hint">← 左へスクロールして読み進めてください。画面の左側をタップしても進みます。</p>
   <p class="cover-meta">全{len(sections)}節・約{chars:,}字・読了目安{minutes}分</p>
   {''.join(body)}
-  <p class="end-note">読んでくれて、ありがとうございました。気に入ったら、目次から「共有する」で知り合いに送れます。</p>
 </main>
 
 <footer>
@@ -238,7 +236,7 @@ function changeFont(delta) {{
 document.getElementById('font-small').addEventListener('click', () => changeFont(-1));
 document.getElementById('font-large').addEventListener('click', () => changeFont(1));
 document.getElementById('share').addEventListener('click', async () => {{
-  const data = {{ title:'午前零時の未送信', text:'恋愛ミステリー長編『午前零時の未送信』', url:location.href.split('?')[0] }};
+  const data = {{ title:'午前零時の未送信', text:'『午前零時の未送信』', url:location.href.split('?')[0] }};
   try {{
     if (navigator.share) await navigator.share(data);
     else {{ await navigator.clipboard.writeText(data.url); showToast('リンクをコピーしました'); }}
