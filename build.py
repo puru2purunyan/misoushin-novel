@@ -37,7 +37,7 @@ CHARACTERS = [
     ("char-fuyuko", "真白 冬子", "ましろ ふゆこ・52歳", "未送信堂の社長。栞を拾い、仕事を教えてくれた恩人。"),
 ]
 characters_html = "".join(
-    f'<article class="char-card"><img src="images/{img}.webp" alt="{name}の顔イラスト" loading="lazy">'
+    f'<article class="char-card"><img src="images/{img}.webp{"?v=2" if img == "char-fuyuko" else ""}" alt="{name}の顔イラスト" loading="lazy">'
     f'<div class="char-name">{name}</div><div class="char-read">{read}</div>'
     f'<p class="char-desc">{desc}</p></article>'
     for img, name, read, desc in CHARACTERS
