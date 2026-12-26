@@ -295,7 +295,7 @@ function changeFont(delta) {
 document.getElementById('font-small').addEventListener('click', () => changeFont(-1));
 document.getElementById('font-large').addEventListener('click', () => changeFont(1));
 document.getElementById('share').addEventListener('click', async () => {
-  const data = { title:'午前零時の未送信', text:'『午前零時の未送信』', url:location.href.split('?')[0] };
+  const data = { title:'午前零時の未送信', text:'『午前零時の未送信』', url:location.href.split('?')[0] + '?openExternalBrowser=1' };
   try {
     if (navigator.share) await navigator.share(data);
     else { await navigator.clipboard.writeText(data.url); showToast('リンクをコピーしました'); }
