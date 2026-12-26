@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import html, re
+
+root = Path(__file__).parent
+story = (root / "story.txt").read_text(encoding="utf-8")
+sections = []
+for part in re.split(r"^## ", story, flags=re.M):
+    part = part.strip()
+    if not part:
+        continue
+    lines = part.splitlines()
+    title = lines[0].strip()
+    paras = [p.strip() for p in "\n".join(lines[1:]).split("\n\n") if p.strip()]
+    sections.append((title, paras))
+
+chars = len("".join(story.split()))
+minutes = max(1, round(chars / 550))
+
+body = []
+menu = []
+for i, (title, paras) in enumerate(sections, 1):
+    cid = f"ch{i}"
+    menu.append(f'<button class="menu-item" data-target="{cid}">{html.escape(title)}</button>')
+    body.append(f'<h2 id="{cid}">{html.escape(title)}</h2>')
+    for p in paras:
+        cls = ' class="dialogue"' if p.startswith(("「", "『")) else ""
+        body.append(f"<p{cls}>{html.escape(p)}</p>")
+
+page = f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>午前零時の未送信｜恋愛ミステリー長編</title>
+<meta name="description" content="亡き人の未送信メッセージを届ける栞のもとに、三年前に失踪した恋人のスマートフォンが届いた。下書きには『次に君を好きになる男を疑ってほしい』とあった。スマホ縦書き・左スクロールで読む恋愛ミステリー長編。">
+<meta property="og:title" content="午前零時の未送信">
+<meta property="og:description" content="次に君を好きになる男を疑ってほしい。そいつが、僕を殺したからだ――。恋愛ミステリー長編。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://puru2purunyan.github.io/misoushin-novel/">
+<style>
+  :root {{ --fs: 18px; }}
+  * {{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }}
+  html, body {{ margin:0; padding:0; background:#000; color:#fff; height:100%; overscroll-behavior:none; }}
+  body {{ font-family:"Hiragino Mincho ProN","YuMincho","Yu Mincho","Noto Serif JP",serif; overflow:hidden; }}
+  header {{
+    height:52px; display:flex; align-items:center; gap:10px;
+    padding: env(safe-area-inset-top) 14px 0;
+    border-bottom:1px solid #262626; background:#000;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  }}
+  header .book-title {{ font-size:14px; font-weight:700; letter-spacing:.08em; white-space:nowrap; }}
+  header .now {{ font-size:12px; color:#aaa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; }}
+  header button, footer button {{
+    background:#111; color:#fff; border:1px solid #333; border-radius:999px;
+    padding:7px 13px; font-size:13px; cursor:pointer; font-family:inherit;
+  }}
+  header button:active, footer button:active {{ background:#2a2a2a; }}
+  #reader {{
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    height: calc(100dvh - 52px - 46px);
+    width:100%;
+    overflow-x:auto; overflow-y:hidden;
+    padding: 30px 26px 26px;
+    font-size: var(--fs);
+    line-height: 2.05;
+    letter-spacing: .045em;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling: touch;
+  }}
+  #reader::-webkit-scrollbar {{ display:none; }}
+  #reader p {{ margin:0 0 0 .85em; text-indent:1em; }}
+  #reader p.dialogue {{ text-indent:0; }}
+  #reader h2 {{
+    font-size:1.42em; font-weight:700; letter-spacing:.14em;
+    margin:0 2.4em 0 1.5em; line-height:1.7;
+  }}
+  .cover-title {{
+    font-size:2.25em; font-weight:700; letter-spacing:.2em; line-height:1.65;
+    margin:0 .4em 0 .8em;
+  }}
+  .cover-sub {{ font-size:.92em; letter-spacing:.32em; color:#ddd; margin:0 0 0 1.6em; }}
+  .cover-copy {{ color:#e8e8e8; margin:0 0 0 .85em; text-indent:0; }}
+  .cover-meta {{ color:#999; font-size:.78em; letter-spacing:.12em; margin:0 0 0 2em; text-indent:0; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif; }}
+  .hint {{ color:#bbb; font-size:.82em; margin:0 0 0 .85em; text-indent:0; }}
+  .end-note {{ color:#ccc; margin:0 2em 0 .85em; text-indent:0; }}
+  footer {{
+    height:46px; display:flex; align-items:center; gap:12px;
+    padding:0 14px env(safe-area-inset-bottom);
+    border-top:1px solid #262626; background:#000;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  }}
+  #progress-wrap {{ flex:1; height:3px; background:#262626; border-radius:99px; overflow:hidden; }}
+  #progress {{ height:100%; width:0%; background:#fff; border-radius:99px; transition:width .15s linear; }}
+  #percent {{ font-size:12px; color:#aaa; min-width:38px; text-align:right; }}
+  #menu {{
+    position:fixed; inset:0; background:rgba(0,0,0,.97); z-index:20;
+    display:none; overflow-y:auto; padding:22px 20px 40px;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  }}
+  #menu.open {{ display:block; }}
+  #menu h3 {{ margin:6px 0 4px; font-size:20px; letter-spacing:.06em; }}
+  #menu .menu-sub {{ color:#999; font-size:13px; margin:0 0 20px; line-height:1.7; }}
+  .menu-item {{
+    display:block; width:100%; text-align:left; background:none; color:#fff;
+    border:none; border-bottom:1px solid #222; padding:15px 4px;
+    font-size:16px; cursor:pointer; font-family:inherit;
+  }}
+  .menu-item:active {{ background:#1a1a1a; }}
+  .menu-tools {{ display:flex; flex-wrap:wrap; gap:10px; margin:24px 0 8px; }}
+  .menu-tools button {{
+    background:#111; color:#fff; border:1px solid #333; border-radius:999px;
+    padding:10px 16px; font-size:14px; cursor:pointer; font-family:inherit;
+  }}
+  #toast {{
+    position:fixed; left:50%; bottom:64px; transform:translateX(-50%) translateY(16px);
+    background:#fff; color:#000; padding:10px 18px; border-radius:999px;
+    font-size:13px; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;
+    opacity:0; pointer-events:none; transition:.25s; z-index:30; white-space:nowrap;
+  }}
+  #toast.show {{ opacity:1; transform:translateX(-50%) translateY(0); }}
+  @media (min-width:700px) {{
+    :root {{ --fs: 19px; }}
+    #reader {{ padding:44px 8vw 36px; }}
+  }}
+</style>
+</head>
+<body>
+<header>
+  <div class="book-title">午前零時の未送信</div>
+  <div class="now" id="now">表紙</div>
+  <button id="open-menu" type="button">目次</button>
+</header>
+
+<main id="reader" aria-label="小説本文">
+  <div class="cover-title">午前零時の未送信</div>
+  <p class="cover-sub">恋愛ミステリー長編</p>
+  <p class="cover-copy">亡き人の未送信メッセージを届ける仕事をしている栞のもとに、三年前に失踪した恋人のスマートフォンが届いた。</p>
+  <p class="cover-copy">下書きには、こう書かれていた。</p>
+  <p class="cover-copy">「次に君を好きになる男を疑ってほしい。そいつが、僕を殺したからだ」</p>
+  <p class="cover-copy">過去の愛と、今芽生える恋。真実は、雪の展望台に眠っていた。</p>
+  <p class="hint">← 左へスクロールして読み進めてください。画面の左側をタップしても進みます。</p>
+  <p class="cover-meta">全{len(sections)}節・約{chars:,}字・読了目安{minutes}分</p>
+  {''.join(body)}
+  <p class="end-note">読んでくれて、ありがとうございました。気に入ったら、目次から「共有する」で知り合いに送れます。</p>
+</main>
+
+<footer>
+  <button id="back" type="button">戻る →</button>
+  <div id="progress-wrap"><div id="progress"></div></div>
+  <div id="percent">0%</div>
+  <button id="next" type="button">← 次へ</button>
+</footer>
+
+<nav id="menu" aria-label="目次">
+  <h3>目次</h3>
+  <p class="menu-sub">午前零時の未送信<br>読みたい章をタップしてください。読んだ場所は、この端末に自動で保存されます。</p>
+  {''.join(menu)}
+  <div class="menu-tools">
+    <button id="font-small" type="button">文字を小さく</button>
+    <button id="font-large" type="button">文字を大きく</button>
+    <button id="share" type="button">共有する</button>
+    <button id="restart" type="button">最初から読む</button>
+    <button id="close-menu" type="button">閉じる</button>
+  </div>
+</nav>
+<div id="toast"></div>
+
+<script>
+const reader = document.getElementById('reader');
+const progress = document.getElementById('progress');
+const percent = document.getElementById('percent');
+const now = document.getElementById('now');
+const menu = document.getElementById('menu');
+const toast = document.getElementById('toast');
+const chapters = [...document.querySelectorAll('#reader h2')];
+let positiveModel = false;
+let saveTimer = null;
+
+function maxScroll() {{ return Math.max(1, reader.scrollWidth - reader.clientWidth); }}
+function ratio() {{
+  const max = maxScroll();
+  const x = reader.scrollLeft;
+  const r = positiveModel ? (max - x) / max : (-x) / max;
+  return Math.min(1, Math.max(0, r));
+}}
+function setRatio(r) {{
+  const max = maxScroll();
+  reader.scrollLeft = positiveModel ? (1 - r) * max : -r * max;
+}}
+function showToast(text) {{
+  toast.textContent = text;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}}
+function update() {{
+  const r = ratio();
+  progress.style.width = (r * 100).toFixed(1) + '%';
+  percent.textContent = Math.round(r * 100) + '%';
+  let current = '表紙';
+  for (const h of chapters) {{
+    if (h.getBoundingClientRect().right > window.innerWidth * 0.55) current = h.textContent;
+  }}
+  now.textContent = current;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => localStorage.setItem('misoushin-ratio', String(r)), 250);
+}}
+function advance(dir) {{
+  reader.scrollBy({{ left: dir * reader.clientWidth * 0.88, behavior: 'smooth' }});
+}}
+
+document.getElementById('next').addEventListener('click', () => advance(-1));
+document.getElementById('back').addEventListener('click', () => advance(1));
+document.getElementById('open-menu').addEventListener('click', () => menu.classList.add('open'));
+document.getElementById('close-menu').addEventListener('click', () => menu.classList.remove('open'));
+document.querySelectorAll('.menu-item').forEach(btn => {{
+  btn.addEventListener('click', () => {{
+    menu.classList.remove('open');
+    document.getElementById(btn.dataset.target)
+      .scrollIntoView({{ behavior:'smooth', block:'start', inline:'nearest' }});
+  }});
+}});
+document.getElementById('restart').addEventListener('click', () => {{
+  menu.classList.remove('open');
+  setRatio(0);
+  showToast('最初に戻りました');
+}});
+function changeFont(delta) {{
+  const r = ratio();
+  const current = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || 18;
+  const next = Math.min(24, Math.max(15, current + delta));
+  document.documentElement.style.setProperty('--fs', next + 'px');
+  localStorage.setItem('misoushin-font', String(next));
+  requestAnimationFrame(() => {{ setRatio(r); update(); }});
+}}
+document.getElementById('font-small').addEventListener('click', () => changeFont(-1));
+document.getElementById('font-large').addEventListener('click', () => changeFont(1));
+document.getElementById('share').addEventListener('click', async () => {{
+  const data = {{ title:'午前零時の未送信', text:'恋愛ミステリー長編『午前零時の未送信』', url:location.href.split('?')[0] }};
+  try {{
+    if (navigator.share) await navigator.share(data);
+    else {{ await navigator.clipboard.writeText(data.url); showToast('リンクをコピーしました'); }}
+  }} catch (e) {{}}
+}});
+
+let touchX = null, touchY = null, moved = false;
+reader.addEventListener('touchstart', e => {{
+  touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; moved = false;
+}}, {{ passive:true }});
+reader.addEventListener('touchmove', e => {{
+  if (touchX === null) return;
+  if (Math.abs(e.touches[0].clientX - touchX) > 12 || Math.abs(e.touches[0].clientY - touchY) > 12) moved = true;
+}}, {{ passive:true }});
+reader.addEventListener('click', e => {{
+  if (moved) return;
+  const x = e.clientX / window.innerWidth;
+  if (x < 0.32) advance(-1);
+  else if (x > 0.72) advance(1);
+}});
+reader.addEventListener('wheel', e => {{
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {{
+    e.preventDefault();
+    reader.scrollLeft -= e.deltaY;
+  }}
+}}, {{ passive:false }});
+window.addEventListener('keydown', e => {{
+  if (e.key === 'ArrowLeft' || e.key === ' ') {{ e.preventDefault(); advance(-1); }}
+  if (e.key === 'ArrowRight') {{ e.preventDefault(); advance(1); }}
+}});
+reader.addEventListener('scroll', update, {{ passive:true }});
+window.addEventListener('resize', update);
+
+const savedFont = parseFloat(localStorage.getItem('misoushin-font'));
+if (savedFont) document.documentElement.style.setProperty('--fs', savedFont + 'px');
+requestAnimationFrame(() => {{
+  positiveModel = reader.scrollLeft > maxScroll() / 2;
+  const saved = parseFloat(localStorage.getItem('misoushin-ratio'));
+  if (saved > 0.01 && saved < 0.995) {{
+    setRatio(saved);
+    showToast('前回の続きから開きました');
+  }}
+  update();
+}});
+</script>
+</body>
+</html>
+"""
+(root / "index.html").write_text(page, encoding="utf-8")
+print(f"sections={len(sections)} chars={chars} minutes={minutes} html={len(page)}")
