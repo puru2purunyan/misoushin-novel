@@ -42,6 +42,12 @@ characters_html = "".join(
     f'<p class="char-desc">{desc}</p></article>'
     for img, name, read, desc in CHARACTERS
 )
+characters_overlay_html = "".join(
+    f'<article class="overlay-card"><img src="images/{img}.webp{"?v=2" if img == "char-fuyuko" else ""}" alt="{name}の顔イラスト" loading="lazy">'
+    f'<div class="char-name">{name}</div><div class="char-read">{read}</div>'
+    f'<p class="char-desc">{desc}</p></article>'
+    for img, name, read, desc in CHARACTERS
+)
 
 body = []
 menu = ['<button class="menu-item" data-target="characters">登場人物</button>']
@@ -89,7 +95,7 @@ page = f"""<!DOCTYPE html>
   header .now {{ font-size:12px; color:#aaa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; }}
   header button, footer button {{
     background:#111; color:#fff; border:1px solid #333; border-radius:999px;
-    padding:7px 13px; font-size:13px; cursor:pointer; font-family:inherit;
+    padding:7px 11px; font-size:13px; white-space:nowrap; cursor:pointer; font-family:inherit;
   }}
   header button:active, footer button:active {{ background:#2a2a2a; }}
   #reader {{
@@ -163,7 +169,7 @@ page = f"""<!DOCTYPE html>
   .char-read {{ font-size:12px; color:#aaa; letter-spacing:.08em; margin:0 2px 10px; }}
   .char-desc {{ font-size:14.5px; line-height:1.85; color:#e8e8e8; margin:0 2px; text-indent:0 !important; }}
   footer {{
-    height:46px; display:flex; align-items:center; gap:12px;
+    height:46px; display:flex; align-items:center; gap:8px;
     padding:0 14px env(safe-area-inset-bottom);
     border-top:1px solid #262626; background:#000;
     font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
@@ -190,6 +196,35 @@ page = f"""<!DOCTYPE html>
     background:#111; color:#fff; border:1px solid #333; border-radius:999px;
     padding:10px 16px; font-size:14px; cursor:pointer; font-family:inherit;
   }}
+  #characters-overlay {{
+    position:fixed; inset:0; background:rgba(0,0,0,.98); z-index:25;
+    display:none; overflow-y:auto;
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 28px);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  }}
+  #characters-overlay.open {{ display:block; }}
+  .overlay-head {{
+    display:flex; align-items:center; justify-content:space-between;
+    max-width:640px; margin:0 auto 6px;
+  }}
+  .overlay-head h3 {{ margin:0; font-size:20px; letter-spacing:.1em; }}
+  .overlay-head button, .overlay-close-bottom button {{
+    background:#111; color:#fff; border:1px solid #333; border-radius:999px;
+    padding:9px 16px; font-size:14px; cursor:pointer; font-family:inherit;
+  }}
+  .overlay-sub {{ color:#999; font-size:13px; max-width:640px; margin:0 auto 16px; line-height:1.7; }}
+  .overlay-grid {{
+    display:grid; grid-template-columns:1fr 1fr; gap:18px 14px;
+    max-width:640px; margin:0 auto;
+  }}
+  .overlay-card img {{
+    width:100%; aspect-ratio:1/1; object-fit:cover; display:block;
+    border-radius:12px; border:1px solid #2a2a2a; background:#111;
+  }}
+  .overlay-card .char-name {{ font-size:17px; margin:10px 2px 1px; }}
+  .overlay-card .char-read {{ font-size:11px; margin-bottom:6px; }}
+  .overlay-card .char-desc {{ font-size:13px; line-height:1.75; }}
+  .overlay-close-bottom {{ text-align:center; margin:26px auto 0; }}
   #toast {{
     position:fixed; left:50%; bottom:64px; transform:translateX(-50%) translateY(16px);
     background:#fff; color:#000; padding:10px 18px; border-radius:999px;
@@ -207,7 +242,7 @@ page = f"""<!DOCTYPE html>
 <header>
   <div class="book-title">午前零時の未送信</div>
   <div class="now" id="now">表紙</div>
-  <button id="open-menu" type="button">目次</button>
+  <button id="open-characters" type="button">登場人物</button>
 </header>
 
 <main id="reader" aria-label="小説本文">
@@ -225,6 +260,7 @@ page = f"""<!DOCTYPE html>
 </main>
 
 <footer>
+  <button id="open-menu" type="button">目次</button>
   <button id="back" type="button">戻る →</button>
   <div id="progress-wrap"><div id="progress"></div></div>
   <div id="percent">0%</div>
@@ -243,6 +279,12 @@ page = f"""<!DOCTYPE html>
     <button id="close-menu" type="button">閉じる</button>
   </div>
 </nav>
+<section id="characters-overlay" aria-label="登場人物">
+  <div class="overlay-head"><h3>登場人物</h3><button id="close-characters" type="button">閉じる</button></div>
+  <p class="overlay-sub">閉じると、読んでいた場所に戻ります。</p>
+  <div class="overlay-grid">{characters_overlay_html}</div>
+  <div class="overlay-close-bottom"><button id="close-characters-bottom" type="button">読んでいた場所に戻る</button></div>
+</section>
 <div id="toast"></div>
 
 <script>
@@ -291,6 +333,10 @@ function advance(dir) {{
 document.getElementById('next').addEventListener('click', () => advance(-1));
 document.getElementById('back').addEventListener('click', () => advance(1));
 document.getElementById('open-menu').addEventListener('click', () => menu.classList.add('open'));
+const charactersOverlay = document.getElementById('characters-overlay');
+document.getElementById('open-characters').addEventListener('click', () => charactersOverlay.classList.add('open'));
+document.getElementById('close-characters').addEventListener('click', () => charactersOverlay.classList.remove('open'));
+document.getElementById('close-characters-bottom').addEventListener('click', () => charactersOverlay.classList.remove('open'));
 document.getElementById('close-menu').addEventListener('click', () => menu.classList.remove('open'));
 document.querySelectorAll('.menu-item').forEach(btn => {{
   btn.addEventListener('click', () => {{
