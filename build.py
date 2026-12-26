@@ -17,8 +17,35 @@ for part in re.split(r"^## ", story, flags=re.M):
 chars = len("".join(story.split()))
 minutes = max(1, round(chars / 550))
 
+SCENES = [
+    ("もし僕が死んだら、次に君を好きになる男を疑ってほしい", "scene-phone", "兄は、殺されたんです"),
+    ("次に恋をする男は、もう決まった？", "scene-bar", "窓の外から、誰かが見ていた"),
+    ("最後のページだけ、白紙だった", "scene-photobook", "最後のページは、白紙だった"),
+    ("約束のような、温かい触れ方だった", "scene-lodge", "星屑荘の夜"),
+    ("星より先に、君を見つけた", "scene-ring", "星より先に、君を見つけた"),
+    ("蓮だった。赤いマフラーを巻いていた", "scene-confrontation", "赤いマフラーの男"),
+    ("透は栞を抱きしめた", "scene-final", "新しい恋は、ここから始まる"),
+]
+CHARACTERS = [
+    ("char-shiori", "藤堂 栞", "とうどう しおり・29歳", "主人公。亡き人の未送信メッセージを届ける仕事をしている。三年前、恋人の蒼が雪の高原で姿を消した。"),
+    ("char-so", "一ノ瀬 蒼", "いちのせ そう・31歳", "写真家。栞の恋人。クリスマスイブの夜、白嶺高原で失踪した。"),
+    ("char-toru", "久遠 透", "くおん とおる・34歳", "弁護士。蒼の親友で、大学時代からの知り合い。栞を静かに支える。"),
+    ("char-mio", "一ノ瀬 澪", "いちのせ みお・26歳", "看護師。蒼の妹。兄の帰りを信じ続けている。"),
+    ("char-ren", "榊 蓮", "さかき れん・30歳", "栞の同僚。デジタル遺品の復旧を担当し、いつも穏やかに支えてくれる。"),
+    ("char-kei", "桐生 景", "きりゅう けい・38歳", "編集者。蒼の写真集を担当していた。蒼の秘密を知る人物。"),
+    ("char-asako", "真壁 朝子", "まかべ あさこ・67歳", "山小屋「星屑荘」の主人。蒼を最後に見かけた一人。"),
+    ("char-fuyuko", "真白 冬子", "ましろ ふゆこ・52歳", "未送信堂の社長。栞を拾い、仕事を教えてくれた恩人。"),
+]
+characters_html = "".join(
+    f'<article class="char-card"><img src="images/{img}.webp" alt="{name}の顔イラスト" loading="lazy">'
+    f'<div class="char-name">{name}</div><div class="char-read">{read}</div>'
+    f'<p class="char-desc">{desc}</p></article>'
+    for img, name, read, desc in CHARACTERS
+)
+
 body = []
-menu = []
+menu = ['<button class="menu-item" data-target="characters">登場人物</button>']
+used_scenes = set()
 for i, (title, paras) in enumerate(sections, 1):
     cid = f"ch{i}"
     menu.append(f'<button class="menu-item" data-target="{cid}">{html.escape(title)}</button>')
@@ -26,6 +53,13 @@ for i, (title, paras) in enumerate(sections, 1):
     for p in paras:
         cls = ' class="dialogue"' if p.startswith(("「", "『")) else ""
         body.append(f"<p{cls}>{html.escape(p)}</p>")
+        for anchor, img, caption in SCENES:
+            if anchor in p and img not in used_scenes:
+                used_scenes.add(img)
+                body.append(
+                    f'<figure class="scene"><img src="images/{img}.webp" alt="{caption}" loading="lazy">'
+                    f'<figcaption>{caption}</figcaption></figure>'
+                )
 
 page = f"""<!DOCTYPE html>
 <html lang="ja">
@@ -39,6 +73,7 @@ page = f"""<!DOCTYPE html>
 <meta property="og:description" content="次に君を好きになる男を疑ってほしい。そいつが、僕を殺したからだ――。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://puru2purunyan.github.io/misoushin-novel/">
+<meta property="og:image" content="https://puru2purunyan.github.io/misoushin-novel/images/scene-cover.webp">
 <style>
   :root {{ --fs: 18px; }}
   * {{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }}
@@ -86,6 +121,46 @@ page = f"""<!DOCTYPE html>
   .cover-meta {{ color:#999; font-size:.78em; letter-spacing:.12em; margin:0 0 0 2em; text-indent:0; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif; }}
   .hint {{ color:#bbb; font-size:.82em; margin:0 0 0 .85em; text-indent:0; }}
   .end-note {{ color:#ccc; margin:0 2em 0 .85em; text-indent:0; }}
+  .scene {{
+    writing-mode: horizontal-tb;
+    width: min(88vw, 560px);
+    height: calc(100dvh - 52px - 46px - 56px);
+    margin: 0 1.6em 0 1.2em;
+    position: relative;
+    flex: none;
+  }}
+  .scene img {{
+    width:100%; height:100%; object-fit:cover; display:block;
+    border-radius:14px; border:1px solid #2a2a2a; background:#111;
+  }}
+  .scene figcaption {{
+    position:absolute; left:0; right:0; bottom:0;
+    padding:34px 18px 14px; text-align:center;
+    font-size:15px; letter-spacing:.14em; color:#fff;
+    background:linear-gradient(transparent, rgba(0,0,0,.82));
+    border-radius:0 0 14px 14px;
+    font-family:"Hiragino Mincho ProN","YuMincho","Noto Serif JP",serif;
+  }}
+  .characters-title {{
+    font-size:1.42em; font-weight:700; letter-spacing:.18em;
+    margin:0 2.2em 0 1.2em; line-height:1.7;
+  }}
+  .char-card {{
+    writing-mode: horizontal-tb;
+    width: min(72vw, 300px);
+    height: calc(100dvh - 52px - 46px - 56px);
+    margin: 0 .9em 0 0;
+    padding: 6px 4px;
+    flex: none;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  }}
+  .char-card img {{
+    width:100%; aspect-ratio: 8 / 9; object-fit:cover; display:block;
+    border-radius:14px; border:1px solid #2a2a2a; background:#111;
+  }}
+  .char-name {{ font-size:21px; font-weight:700; letter-spacing:.1em; margin:16px 2px 2px; }}
+  .char-read {{ font-size:12px; color:#aaa; letter-spacing:.08em; margin:0 2px 10px; }}
+  .char-desc {{ font-size:14.5px; line-height:1.85; color:#e8e8e8; margin:0 2px; text-indent:0 !important; }}
   footer {{
     height:46px; display:flex; align-items:center; gap:12px;
     padding:0 14px env(safe-area-inset-bottom);
@@ -136,12 +211,15 @@ page = f"""<!DOCTYPE html>
 
 <main id="reader" aria-label="小説本文">
   <div class="cover-title">午前零時の未送信</div>
+  <figure class="scene"><img src="images/scene-cover.webp" alt="雪の展望台で星空を見上げる栞"></figure>
   <p class="cover-copy">亡き人の未送信メッセージを届ける仕事をしている栞のもとに、三年前に失踪した恋人のスマートフォンが届いた。</p>
   <p class="cover-copy">下書きには、こう書かれていた。</p>
   <p class="cover-copy">「次に君を好きになる男を疑ってほしい。そいつが、僕を殺したからだ」</p>
   <p class="cover-copy">過去の愛と、今芽生える恋。真実は、雪の展望台に眠っていた。</p>
   <p class="hint">← 左へスクロールして読み進めてください。画面の左側をタップしても進みます。</p>
   <p class="cover-meta">全{len(sections)}節・約{chars:,}字・読了目安{minutes}分</p>
+  <div class="characters-title" id="characters">登場人物</div>
+  {characters_html}
   {''.join(body)}
 </main>
 
