@@ -147,15 +147,16 @@ page = f"""<!DOCTYPE html>
   }}
   .char-card {{
     writing-mode: horizontal-tb;
-    width: min(72vw, 300px);
+    width: min(80vw, 330px);
     height: calc(100dvh - 52px - 46px - 56px);
     margin: 0 .9em 0 0;
     padding: 6px 4px;
     flex: none;
+    display:flex; flex-direction:column; justify-content:center;
     font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
   }}
   .char-card img {{
-    width:100%; aspect-ratio: 8 / 9; object-fit:cover; display:block;
+    width:100%; aspect-ratio: 1 / 1; object-fit:cover; display:block;
     border-radius:14px; border:1px solid #2a2a2a; background:#111;
   }}
   .char-name {{ font-size:21px; font-weight:700; letter-spacing:.1em; margin:16px 2px 2px; }}
@@ -218,7 +219,7 @@ page = f"""<!DOCTYPE html>
   <p class="cover-copy">過去の愛と、今芽生える恋。真実は、雪の展望台に眠っていた。</p>
   <p class="hint">← 左へスクロールして読み進めてください。画面の左側をタップしても進みます。</p>
   <p class="cover-meta">全{len(sections)}節・約{chars:,}字・読了目安{minutes}分</p>
-  <div class="characters-title" id="characters">登場人物</div>
+  <h2 class="characters-title" id="characters">登場人物</h2>
   {characters_html}
   {''.join(body)}
 </main>
