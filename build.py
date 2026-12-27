@@ -63,7 +63,7 @@ for i, (title, paras) in enumerate(sections, 1):
             if anchor in p and img not in used_scenes:
                 used_scenes.add(img)
                 body.append(
-                    f'<figure class="scene"><img src="images/{img}.webp?v=3" alt="{caption}" loading="lazy">'
+                    f'<figure class="scene"><img src="images/{img}.webp?v=4" alt="{caption}" loading="lazy">'
                     f'<figcaption>{caption}</figcaption></figure>'
                 )
 
