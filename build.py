@@ -37,13 +37,13 @@ CHARACTERS = [
     ("char-fuyuko", "真白 冬子", "ましろ ふゆこ・52歳", "未送信堂の社長。栞を拾い、仕事を教えてくれた恩人。"),
 ]
 characters_html = "".join(
-    f'<article class="char-card"><img src="images/{img}.webp?v=3" alt="{name}の顔イラスト" loading="lazy">'
+    f'<article class="char-card"><img src="images/{img}.webp?v=4" alt="{name}の顔イラスト" loading="eager">'
     f'<div class="char-name">{name}</div><div class="char-read">{read}</div>'
     f'<p class="char-desc">{desc}</p></article>'
     for img, name, read, desc in CHARACTERS
 )
 characters_overlay_html = "".join(
-    f'<article class="overlay-card"><img src="images/{img}.webp?v=3" alt="{name}の顔イラスト" loading="lazy">'
+    f'<article class="overlay-card"><img src="images/{img}.webp?v=4" alt="{name}の顔イラスト" loading="lazy">'
     f'<div class="char-name">{name}</div><div class="char-read">{read}</div>'
     f'<p class="char-desc">{desc}</p></article>'
     for img, name, read, desc in CHARACTERS
@@ -272,7 +272,7 @@ page = f"""<!DOCTYPE html>
 
 <main id="reader" aria-label="小説本文">
   <div class="cover-title">午前零時の未送信</div>
-  <figure class="scene"><img src="images/scene-cover.webp?v=2" alt="雪の展望台で星空を見上げる栞"></figure>
+  <figure class="scene"><img src="images/scene-cover.webp?v=2" fetchpriority="high" alt="雪の展望台で星空を見上げる栞"></figure>
   <p class="cover-copy">亡き人の未送信メッセージを届ける仕事をしている栞のもとに、三年前に失踪した恋人のスマートフォンが届いた。</p>
   <p class="cover-copy">下書きには、こう書かれていた。</p>
   <p class="cover-copy">「次に君を好きになる男を疑ってほしい。そいつが、僕を殺したからだ」</p>
@@ -283,7 +283,7 @@ page = f"""<!DOCTYPE html>
   {characters_html}
   {''.join(body)}
   <section class="sequel" aria-label="続編">
-    <img src="https://puru2purunyan.github.io/henshin-novel/images/scene-cover.webp?v=2" alt="雪の病院の屋上でスマートフォンを見つめる澪">
+    <img src="https://puru2purunyan.github.io/henshin-novel/images/scene-cover.webp?v=2" fetchpriority="high" alt="雪の病院の屋上でスマートフォンを見つめる澪">
     <div class="sequel-body">
       <div class="sequel-label">続編</div>
       <div class="sequel-title">午前零時の返信</div>
