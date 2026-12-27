@@ -50,7 +50,8 @@ characters_overlay_html = "".join(
 )
 
 body = []
-menu = ['<button class="menu-item" data-target="characters">登場人物</button>']
+menu = ['<button class="menu-item" data-target="cover">午前零時の未送信（表紙）</button>',
+        '<button class="menu-item" data-target="characters">登場人物</button>']
 used_scenes = set()
 for i, (title, paras) in enumerate(sections, 1):
     cid = f"ch{i}"
@@ -271,7 +272,7 @@ page = f"""<!DOCTYPE html>
 </header>
 
 <main id="reader" aria-label="小説本文">
-  <div class="cover-title">午前零時の未送信</div>
+  <div class="cover-title" id="cover">午前零時の未送信</div>
   <figure class="scene"><img src="images/scene-cover.webp?v=2" fetchpriority="high" alt="雪の展望台で星空を見上げる栞"></figure>
   <p class="cover-copy">亡き人の未送信メッセージを届ける仕事をしている栞のもとに、三年前に失踪した恋人のスマートフォンが届いた。</p>
   <p class="cover-copy">下書きには、こう書かれていた。</p>
