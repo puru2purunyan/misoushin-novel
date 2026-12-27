@@ -289,7 +289,7 @@ page = f"""<!DOCTYPE html>
       <div class="sequel-title">午前零時の返信</div>
       <p class="sequel-copy">主人公は、看護師の一ノ瀬澪。亡くなった兄の番号へ送り続けたメッセージに、ある夜、午前零時に返信が来た。</p>
       <p class="sequel-quote">「ごめん、遅くなった。澪、元気か」</p>
-      <a class="sequel-link" href="https://puru2purunyan.github.io/henshin-novel/?v=4&openExternalBrowser=1">続編を読む →</a>
+      <a class="sequel-link" href="https://puru2purunyan.github.io/henshin-novel/?v=5&openExternalBrowser=1">続編を読む →</a>
     </div>
   </section>
 </main>
