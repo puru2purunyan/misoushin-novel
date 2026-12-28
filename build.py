@@ -54,7 +54,7 @@ RUBY_WORDS = {
     "指輪": "ゆびわ", "婚約": "こんやく", "弁護士": "べんごし", "編集者": "へんしゅうしゃ",
     "同僚": "どうりょう", "山小屋": "やまごや", "既読": "きどく", "弔": "とむら",
 }
-def add_ruby(text, seen_names, seen_words):
+def add_ruby(text, seen_names, seen_words, all_names=False):
     if not FURIGANA:
         return text
     out = []
@@ -64,7 +64,7 @@ def add_ruby(text, seen_names, seen_words):
         for term, reading in terms:
             if text.startswith(term, i):
                 seen = seen_names if term in RUBY_NAMES else seen_words
-                if term not in seen:
+                if term not in seen or (all_names and term in RUBY_NAMES):
                     seen.add(term)
                     out.append(f"<ruby>{term}<rt>{reading}</rt></ruby>")
                 else:
@@ -101,7 +101,7 @@ for i, (title, paras) in enumerate(sections, 1):
     seen_names = set()
     for p in paras:
         cls = ' class="dialogue"' if p.startswith(("「", "『")) else ""
-        body.append(f"<p{cls}>{add_ruby(html.escape(p), seen_names, seen_words)}</p>")
+        body.append(f"<p{cls}>{add_ruby(html.escape(p), seen_names, seen_words, all_names=not cls)}</p>")
         for anchor, img, caption in SCENES:
             if anchor in p and img not in used_scenes:
                 used_scenes.add(img)
