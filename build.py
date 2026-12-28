@@ -43,9 +43,9 @@ RUBY_NAMES = {
     "藤堂栞": "とうどうしおり", "一ノ瀬蒼": "いちのせそう", "久遠透": "くおんとおる",
     "一ノ瀬澪": "いちのせみお", "榊蓮": "さかきれん", "桐生景": "きりゅうけい",
     "真壁朝子": "まかべあさこ", "真白冬子": "ましろふゆこ",
-    "栞": "しおり", "蒼": "そう", "澪": "みお", "蓮": "れん", "透": "とおる",
+    "栞": "しおり", "蒼": "そう", "澪": "みお", "蓮": "れん", "透": "とおる", "景": "けい", "朝子": "あさこ", "冬子": "ふゆこ",
 }
-RUBY_WORDS = {
+RUBY_WORDS = {'光景': 'こうけい', 
     "未送信堂": "みそうしんどう", "未送信": "みそうしん", "星屑荘": "ほしくずそう",
     "白嶺高原": "しらねこうげん", "展望台": "てんぼうだい", "写真集": "しゃしんしゅう",
     "下書き": "したがき", "遺骨": "いこつ", "遺品": "いひん", "嫉妬": "しっと",
@@ -79,13 +79,13 @@ def add_ruby(text, seen_names, seen_words, all_names=False):
 characters_html = "".join(
     f'<article class="char-card"><img src="images/{img}.webp?v=4" alt="{name}の顔イラスト" loading="eager">'
     f'<div class="char-name">{name}</div><div class="char-read">{read}</div>'
-    f'<p class="char-desc">{desc}</p></article>'
+    f'<p class="char-desc">{add_ruby(desc, set(), set(), all_names=True)}</p></article>'
     for img, name, read, desc in CHARACTERS
 )
 characters_overlay_html = "".join(
     f'<article class="overlay-card"><img src="images/{img}.webp?v=4" alt="{name}の顔イラスト" loading="lazy">'
     f'<div class="char-name">{name}</div><div class="char-read">{read}</div>'
-    f'<p class="char-desc">{desc}</p></article>'
+    f'<p class="char-desc">{add_ruby(desc, set(), set(), all_names=True)}</p></article>'
     for img, name, read, desc in CHARACTERS
 )
 
@@ -317,7 +317,7 @@ page = f"""<!DOCTYPE html>
 <main id="reader" aria-label="小説本文">
   <div class="cover-title" id="cover">午前零時の未送信</div>
   <figure class="scene"><img src="images/scene-cover.webp?v=2" fetchpriority="high" alt="雪の展望台で星空を見上げる栞"></figure>
-  <p class="cover-copy">亡き人の未送信メッセージを届ける仕事をしている栞のもとに、三年前に失踪した恋人のスマートフォンが届いた。</p>
+  <p class="cover-copy">亡き人の未送信メッセージを届ける仕事をしている<ruby>栞<rt>しおり</rt></ruby>のもとに、三年前に失踪した恋人のスマートフォンが届いた。</p>
   <p class="cover-copy">下書きには、こう書かれていた。</p>
   <p class="cover-copy">「次に君を好きになる男を疑ってほしい。そいつが、僕を殺したからだ」</p>
   <p class="cover-copy">過去の愛と、今芽生える恋。真実は、雪の展望台に眠っていた。</p>
@@ -331,9 +331,9 @@ page = f"""<!DOCTYPE html>
     <div class="sequel-body">
       <div class="sequel-label">続編</div>
       <div class="sequel-title">午前零時の返信</div>
-      <p class="sequel-copy">主人公は、看護師の一ノ瀬澪。亡くなった兄の番号へ送り続けたメッセージに、ある夜、午前零時に返信が来た。</p>
+      <p class="sequel-copy">主人公は、看護師の<ruby>一ノ瀬澪<rt>いちのせみお</rt></ruby>。亡くなった兄の番号へ送り続けたメッセージに、ある夜、午前零時に返信が来た。</p>
       <p class="sequel-quote">「ごめん、遅くなった。澪、元気か」</p>
-      <a class="sequel-link" href="https://puru2purunyan.github.io/henshin-novel/?v=11&openExternalBrowser=1">続編を読む →</a>
+      <a class="sequel-link" href="https://puru2purunyan.github.io/henshin-novel/?v=12&openExternalBrowser=1">続編を読む →</a>
     </div>
   </section>
 </main>
